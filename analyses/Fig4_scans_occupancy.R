@@ -632,7 +632,7 @@ final_fig <- top_row / p_C +
 final_fig
 
 ggsave(
-  filename = file.path(figdir, "Fig5_otter_occupancy_patch_dynamics.png"),
+  filename = file.path(figdir, "Fig4.png"),
   plot = final_fig,
   width = 8.8,
   height = 7,

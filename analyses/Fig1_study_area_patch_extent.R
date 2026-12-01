@@ -1,6 +1,14 @@
 
 #jogsmith@ucsc.edu
 
+
+#NOTE: Figure 1 panels A-D were assembled using an external tool. Panel A was
+#illuatrated by Code Lee, Panels B-D are data driven. The code below reproduces 
+#panels B-C. 
+
+This code generates
+#pane
+
 #data required 
 #1. Benthic survey locations
 #2. Site patch polygons
@@ -280,7 +288,7 @@ g <- ggpubr::ggarrange(g1, g2, ncol = 2)
 g
 
 ggsave(
-   here::here("figures", "Fig1_map_figurev2.png"),
+   here::here("figures", "Fig1B-C.png"),
    g,
    width = 7, height = 4, dpi = 600, bg = "white"
  )

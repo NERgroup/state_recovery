@@ -6,8 +6,7 @@
 #illuatrated by Code Lee, Panels B-D are data driven. The code below reproduces 
 #panels B-C. 
 
-This code generates
-#pane
+
 
 #data required 
 #1. Benthic survey locations
@@ -27,7 +26,8 @@ librarian::shelf(tidyverse, lubridate, sf,
 datadir <- "/Volumes/enhydra/data/kelp_recovery"
 
 #load benthic survey data
-load(file.path(datadir, "MBA_kelp_forest_database/processed/recovery/kelp_recovery_data.rda"))
+# load(file.path(datadir, "MBA_kelp_forest_database/processed/recovery/kelp_recovery_data.rda"))
+load(here::here("output", "survey_data", "processed", "zone_level_data.rda"))
 
 #load site patches
 site_patches <- st_read(here::here("output","gis_data","processed","site_patch_polygons.shp"))
@@ -38,64 +38,65 @@ load(here::here("output","lda_patch_transitions.rda"))
 
 ################################################################################
 #Step 1: Retain survey locations shared by kelp and quadrat data
-quad_zone <- kelp_data %>%
-  dplyr::distinct(site, site_type, latitude, longitude, zone, survey_date) %>%
-  dplyr::inner_join(
-    quad_data %>%
-      dplyr::distinct(site, site_type, latitude, longitude, zone, survey_date),
-    by = c("site","site_type","latitude","longitude","zone","survey_date")
-  ) %>%
-  dplyr::arrange(latitude, longitude, site, site_type, survey_date, zone)
+# Already processed in output/Step9_FigS3_prep_benthic_data.R; loaded as quad_build3.
+# quad_zone <- kelp_data %>%
+#   dplyr::distinct(site, site_type, latitude, longitude, zone, survey_date) %>%
+#   dplyr::inner_join(
+#     quad_data %>%
+#       dplyr::distinct(site, site_type, latitude, longitude, zone, survey_date),
+#     by = c("site","site_type","latitude","longitude","zone","survey_date")
+#   ) %>%
+#   dplyr::arrange(latitude, longitude, site, site_type, survey_date, zone)
 
 
 ################################################################################
 #Step 2: assign model-predicted patch types
 
-quad_zone_with_pred <- quad_zone %>%
-  left_join(
-    transitions_tbl_constrained %>%
-      dplyr::select(site, site_type, zone, patch_2024, patch_2025),
-    by = c("site","site_type", "zone")
-  ) %>%
-  mutate(
-    pred_patch = case_when(
-      format(survey_date, "%Y") == "2024" ~ as.character(patch_2024),
-      format(survey_date, "%Y") == "2025" ~ as.character(patch_2025),
-      TRUE ~ NA_character_
-    )
-  ) %>%
-  dplyr::select(-patch_2024, -patch_2025)
+# quad_zone_with_pred <- quad_zone %>%
+#   left_join(
+#     transitions_tbl_constrained %>%
+#       dplyr::select(site, site_type, zone, patch_2024, patch_2025),
+#     by = c("site","site_type", "zone")
+#   ) %>%
+#   mutate(
+#     pred_patch = case_when(
+#       format(survey_date, "%Y") == "2024" ~ as.character(patch_2024),
+#       format(survey_date, "%Y") == "2025" ~ as.character(patch_2025),
+#       TRUE ~ NA_character_
+#     )
+#   ) %>%
+#   dplyr::select(-patch_2024, -patch_2025)
 
 
 ################################################################################
 #Step 3: join with patch geometry
 
 # Convert to sf using lat/lon
-quad_zone_sf <- st_as_sf(
-  quad_zone_with_pred,
-  coords = c("longitude", "latitude"),
-  crs = 4326,
-  remove = FALSE
-)
+# quad_zone_sf <- st_as_sf(
+#   quad_zone_with_pred,
+#   coords = c("longitude", "latitude"),
+#   crs = 4326,
+#   remove = FALSE
+# )
 
 
-site_patches_single <- site_patches %>%
-  st_cast("POLYGON") %>%              # split MULTIPOLYGON into indiv POLYGON
-  mutate(patch_id = row_number())     # assign unique polygon ID
+# site_patches_single <- site_patches %>%
+#   st_cast("POLYGON") %>%              # split MULTIPOLYGON into indiv POLYGON
+#   mutate(patch_id = row_number())     # assign unique polygon ID
 
 #join points to polygons
-site_patches_with_points <- site_patches_single %>%
-  st_join(quad_zone_sf, join = st_intersects, left = TRUE)
+# site_patches_with_points <- site_patches_single %>%
+#   st_join(quad_zone_sf, join = st_intersects, left = TRUE)
 
 
 #tidy up and add classifier
-quad_build3 <- site_patches_with_points %>%
-                dplyr::select(-site_type.x) %>%
-                dplyr::select(patch_id, latitude, longitude, 
-                       survey_date,site, site_type = site_type.y, pred_patch, 
-                       everything()) %>%
-                mutate(pred_patch = ifelse(is.na(pred_patch),site_type,pred_patch)) %>%
-                filter(!(is.na(pred_patch)))
+# quad_build3 <- site_patches_with_points %>%
+#                 dplyr::select(-site_type.x) %>%
+#                 dplyr::select(patch_id, latitude, longitude, 
+#                        survey_date,site, site_type = site_type.y, pred_patch, 
+#                        everything()) %>%
+#                 mutate(pred_patch = ifelse(is.na(pred_patch),site_type,pred_patch)) %>%
+#                 filter(!(is.na(pred_patch)))
 
 ################################################################################
 #Build Figure1

@@ -398,7 +398,7 @@ energetics_combined
 #export
 
 ggsave(
-  here::here("figures", "Fig4_effort_allocationv2.png"),
+  here::here("figures", "Fig3.png"),
   energetics_combined,
   width  = 16,
   height = 9.5,
@@ -454,9 +454,14 @@ biomass_summary <- quad_plot_dat %>%
 
 biomass_summary
 
+# median percent exposed 
+exposure_summary <- quad_plot_dat |>
+  dplyr::filter(is.finite(exposed_prop)) |>
+  dplyr::group_by(patch_type) |>
+  dplyr::summarise(
+    percent_exposed = 100 * median(exposed_prop),
+    .groups = "drop"
+  ) |>
+  dplyr::arrange(factor(patch_type, levels = c("FOR", "INCIP", "BAR")))
 
-
-
-
-
-
+exposure_summary

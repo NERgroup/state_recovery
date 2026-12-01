@@ -560,7 +560,7 @@ Fig2 <- (p_A / p_B) +
 Fig2
 
 ggsave(
-  filename = here::here("figures", "Fig2_patch_habitat_correlates.png"),
+  filename = here::here("figures", "Fig2.png"),
   plot     = Fig2,
   width    = 8.5,
   height   = 8.5,

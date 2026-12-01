@@ -170,8 +170,7 @@ g1 <-ggplot(quad_build3 %>% filter(year(survey_date) == 2024)) +
   labs(
     title = "2024",
     fill = "Patch type",
-    shape = "",  # legend title for shapes,
-    tag = "A"
+    shape = ""  # legend title for shapes
   ) +
   scale_fill_manual(
     name   = "Patch type",
@@ -195,7 +194,7 @@ g1 <-ggplot(quad_build3 %>% filter(year(survey_date) == 2024)) +
       fill = c("yellow"),
       color = c( "black"),
       alpha = c(0.6),
-      size = c(2)
+      size = c(3.5)
     ))
   ) +
   # north arrow (upper right)
@@ -212,7 +211,17 @@ g1 <-ggplot(quad_build3 %>% filter(year(survey_date) == 2024)) +
     width_hint = 0.25,
     text_cex = 0.8
   ) +
-  my_theme 
+  my_theme +
+  theme(
+    legend.text = element_text(size = 8),
+    legend.title = element_text(size = 8),
+    legend.position = c(1, 0.12),
+    legend.justification = c(1, 0),
+    legend.box.just = "left",
+    legend.margin = margin(0, 0, 0, 0),
+    legend.box.margin = margin(0, 0, 0, 0),
+    plot.margin = margin(5.5, -18, 5.5, 5.5)
+  )
 
 
 g2 <-ggplot(quad_build3 %>% filter(year(survey_date) == 2025)) +
@@ -233,8 +242,7 @@ g2 <-ggplot(quad_build3 %>% filter(year(survey_date) == 2025)) +
   labs(
     title = "2025",
     fill = "Patch type",
-    shape = "",  # legend title for shapes
-    tag = "B"
+    shape = ""  # legend title for shapes
   ) +
   scale_fill_manual(
     name   = "Patch type",
@@ -258,16 +266,21 @@ g2 <-ggplot(quad_build3 %>% filter(year(survey_date) == 2025)) +
       fill = c("yellow"),
       color = c( "black"),
       alpha = c(0.6),
-      size = c(2)
-    ))
+      size = c(3.5)
+    ), theme = theme(legend.text = element_text(size = 8)))
   ) +
-  my_theme 
+  my_theme +
+  theme(
+    axis.text.y = element_blank(),
+    legend.position = "none",
+    plot.margin = margin(5.5, 5.5, 5.5, -18)
+  )
 
-g <- ggpubr::ggarrange(g1, g2, common.legend = TRUE, legend = "right")
+g <- ggpubr::ggarrange(g1, g2, ncol = 2)
 g
 
 ggsave(
-   here::here("figures", "Fig1_map_figure.png"),
+   here::here("figures", "Fig1_map_figurev2.png"),
    g,
    width = 7, height = 4, dpi = 600, bg = "white"
  )

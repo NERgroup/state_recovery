@@ -453,3 +453,10 @@ biomass_summary <- quad_plot_dat %>%
   dplyr::arrange(factor(patch_type, levels = c("BAR", "INCIP", "FOR")))
 
 biomass_summary
+
+
+
+
+
+
+

@@ -3,6 +3,10 @@
 #jogsmith@ucsc.edu
 
 
+#NOTE: Figure 1 panels A-D were assembled using an external tool. Panel A was
+#illuatrated by Code Lee, Panels B-D are data driven. The code below reproduces 
+#panel D. 
+
 # Contrasts:
 #   1) Incipient vs Barren
 #   2) Incipient vs Forest
@@ -434,7 +438,7 @@ p_effects
 #export
 
 ggsave(
-  filename = here::here("figures", "Fig3_recovery_effectsizes_ranked.png"),
+  filename = here::here("figures", "Fig1D.png"),
   plot     = p_effects,
   width    = 8.8,
   height   = 5.6,
@@ -517,7 +521,7 @@ gt_tbl
 
 gt::gtsave(
   gt_tbl,
-  filename = here::here("tables", "TabS1_effect_size_table.png"),
+  filename = here::here("tables", "TabS2.png"),
   vwidth = 1000,
   vheight = 600
 )
@@ -527,9 +531,9 @@ gt::gtsave(
 
 
 behavior_summary <- driver_df_all %>%
-  dplyr::filter(!is.na(state_resp)) %>%
-  dplyr::group_by(state_resp) %>%
-  dplyr::summarise(
+  filter(!is.na(state_resp)) %>%
+  group_by(state_resp) %>%
+  summarise(
     n      = sum(is.finite(behavior_ratio)),
     mean   = mean(behavior_ratio, na.rm = TRUE),
     sd     = sd(behavior_ratio, na.rm = TRUE),

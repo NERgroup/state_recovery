@@ -16,10 +16,11 @@ datadir <- "/Volumes/enhydra/data/kelp_recovery/"
 figdir  <- here::here("figures")
 
 # load benthic survey data
-load(file.path(
-  datadir,
-  "MBA_kelp_forest_database/processed/recovery/kelp_recovery_data.rda"
-))
+#load(file.path(
+#  datadir,
+#  "MBA_kelp_forest_database/processed/recovery/kelp_recovery_data.rda"
+#))   ##OLD server directory. 
+load(here::here("output", "survey_data", "processed", "zone_level_data.rda"))
 
 # load scans
 scan_orig <- readr::read_csv(
@@ -72,85 +73,88 @@ inv_logit <- function(x) {
 ################################################################################
 #aggregate benthic survey data to zone x survey_date
 
-kelp_avg <- kelp_data %>%
-  dplyr::select(-macro_stipe_sd_20m2) %>%
-  dplyr::group_by(site, site_type, latitude, longitude, zone, survey_date) %>%
-  dplyr::summarise(
-    across(where(is.numeric), \(x) mean(x, na.rm = TRUE)),
-    .groups = "drop"
-  ) %>%
-  dplyr::select(-transect)
+######### OLD PROCESSING DATA ###########
 
-quad_avg <- quad_data %>%
-  dplyr::group_by(site, site_type, latitude, longitude, zone, survey_date) %>%
-  dplyr::summarise(
-    across(where(is.numeric), \(x) mean(x, na.rm = TRUE)),
-    .groups = "drop"
-  ) %>%
-  dplyr::select(-quadrat, -transect)
+# Already processed in output/Step9_FigS3_prep_benthic_data.R; loaded as quad_build3.
+# kelp_avg <- kelp_data %>%
+#   dplyr::select(-macro_stipe_sd_20m2) %>%
+#   dplyr::group_by(site, site_type, latitude, longitude, zone, survey_date) %>%
+#   dplyr::summarise(
+#     across(where(is.numeric), \(x) mean(x, na.rm = TRUE)),
+#     .groups = "drop"
+#   ) %>%
+#   dplyr::select(-transect)
 
-dat_agg <- kelp_avg %>%
-  dplyr::inner_join(
-    quad_avg,
-    by = c("site", "site_type", "latitude", "longitude", "zone", "survey_date"),
-    suffix = c("_kelp", "_quad")
-  )
+# quad_avg <- quad_data %>%
+#   dplyr::group_by(site, site_type, latitude, longitude, zone, survey_date) %>%
+#   dplyr::summarise(
+#     across(where(is.numeric), \(x) mean(x, na.rm = TRUE)),
+#     .groups = "drop"
+#   ) %>%
+#   dplyr::select(-quadrat, -transect)
 
-quad_zone <- dat_agg %>%
-  dplyr::group_by(latitude, longitude, site, site_type, survey_date, zone) %>%
-  dplyr::summarise(
-    across(where(is.numeric), ~ mean(.x, na.rm = TRUE)),
-    .groups = "drop"
-  )
+# dat_agg <- kelp_avg %>%
+#   dplyr::inner_join(
+#     quad_avg,
+#     by = c("site", "site_type", "latitude", "longitude", "zone", "survey_date"),
+#     suffix = c("_kelp", "_quad")
+#   )
+
+# quad_zone <- dat_agg %>%
+#   dplyr::group_by(latitude, longitude, site, site_type, survey_date, zone) %>%
+#   dplyr::summarise(
+#     across(where(is.numeric), ~ mean(.x, na.rm = TRUE)),
+#     .groups = "drop"
+#   )
 
 ################################################################################
 #assign annual model-predicted patch types
 
-quad_zone_with_pred <- quad_zone %>%
-  dplyr::left_join(
-    transitions_tbl_constrained %>%
-      dplyr::select(site, site_type, zone, patch_2024, patch_2025),
-    by = c("site", "site_type", "zone")
-  ) %>%
-  dplyr::mutate(
-    pred_patch = dplyr::case_when(
-      lubridate::year(survey_date) == 2024 ~ as.character(patch_2024),
-      lubridate::year(survey_date) == 2025 ~ as.character(patch_2025),
-      TRUE ~ NA_character_
-    )
-  ) %>%
-  dplyr::select(-patch_2024, -patch_2025)
+# quad_zone_with_pred <- quad_zone %>%
+#   dplyr::left_join(
+#     transitions_tbl_constrained %>%
+#       dplyr::select(site, site_type, zone, patch_2024, patch_2025),
+#     by = c("site", "site_type", "zone")
+#   ) %>%
+#   dplyr::mutate(
+#     pred_patch = dplyr::case_when(
+#       lubridate::year(survey_date) == 2024 ~ as.character(patch_2024),
+#       lubridate::year(survey_date) == 2025 ~ as.character(patch_2025),
+#       TRUE ~ NA_character_
+#     )
+#   ) %>%
+#   dplyr::select(-patch_2024, -patch_2025)
 
 ################################################################################
 #join survey points to patch geometry
 
-quad_zone_sf <- sf::st_as_sf(
-  quad_zone_with_pred,
-  coords = c("longitude", "latitude"),
-  crs = 4326,
-  remove = FALSE
-)
+# quad_zone_sf <- sf::st_as_sf(
+#   quad_zone_with_pred,
+#   coords = c("longitude", "latitude"),
+#   crs = 4326,
+#   remove = FALSE
+# )
 
 site_patches_single <- site_patches %>%
   sf::st_cast("POLYGON", warn = FALSE) %>%
   dplyr::mutate(patch_id = dplyr::row_number())
 
-site_patches_with_points <- site_patches_single %>%
-  sf::st_join(quad_zone_sf, join = sf::st_intersects, left = TRUE)
+# site_patches_with_points <- site_patches_single %>%
+#   sf::st_join(quad_zone_sf, join = sf::st_intersects, left = TRUE)
 
-quad_build3 <- site_patches_with_points %>%
-  dplyr::mutate(
-    patch_cat = ifelse(lubridate::year(survey_date) == 2024, "predicted 2024", "predicted 2025")
-  ) %>%
-  dplyr::select(-site_type.x) %>%
-  dplyr::select(
-    patch_id, latitude, longitude, survey_date, site,
-    site_type = site_type.y, pred_patch, everything()
-  ) %>%
-  dplyr::mutate(
-    pred_patch = ifelse(is.na(pred_patch), site_type, pred_patch)
-  ) %>%
-  dplyr::filter(!is.na(pred_patch))
+# quad_build3 <- site_patches_with_points %>%
+#   dplyr::mutate(
+#     patch_cat = ifelse(lubridate::year(survey_date) == 2024, "predicted 2024", "predicted 2025")
+#   ) %>%
+#   dplyr::select(-site_type.x) %>%
+#   dplyr::select(
+#     patch_id, latitude, longitude, survey_date, site,
+#     site_type = site_type.y, pred_patch, everything()
+#   ) %>%
+#   dplyr::mutate(
+#     pred_patch = ifelse(is.na(pred_patch), site_type, pred_patch)
+#   ) %>%
+#   dplyr::filter(!is.na(pred_patch))
 
 ################################################################################
 # build patch transition table

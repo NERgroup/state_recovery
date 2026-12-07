@@ -209,10 +209,10 @@ transitions_tbl_constrained <- final_patch_sf %>%
 #sites were surveyed only in 2025
 
 # SAVE with the exact same object name as downstream expects
-#save(
-#  transitions_tbl_constrained,
-#  file = here::here("output", "lda_patch_transitions.rda")
-#)
+save(
+ transitions_tbl_constrained,
+  file = here::here("output", "lda_patch_transitions.rda")
+)
 
 ################################################################################
 # Export: state lookup for Fig 3 (year-indexed, lightweight) -------------------

@@ -576,6 +576,7 @@ ggsave(
 #Sample sizes by patch state 
 
 patch_state_ns <- habitat_df %>%
+  group_by(year) %>%
   dplyr::count(state_final, name = "n") %>%
   dplyr::mutate(
     state_final = factor(state_final,

@@ -26,8 +26,11 @@ rm(list=ls())
 
 require(librarian)
 shelf(
-  tidyverse, janitor, lubridate, sf, here, gt
+  tidyverse, janitor, lubridate, sf, here, gt, readr, grid
 )
+
+##Note: packages are frequently called in-line because of duplicate functions
+#reqiuired by multiple packages. 
 
 set.seed(1985)
 

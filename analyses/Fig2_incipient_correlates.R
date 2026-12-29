@@ -561,7 +561,13 @@ Fig2 <- (p_A / p_B) +
   patchwork::plot_layout(heights = c(1.2, 0.8)) +   
   patchwork::plot_annotation(tag_levels = "A") &
   ggplot2::theme(
-    plot.tag = ggplot2::element_text(size = 10),
+    text = ggplot2::element_text(color = "black"),
+    axis.text = ggplot2::element_text(color = "black"),
+    axis.title = ggplot2::element_text(color = "black"),
+    legend.text = ggplot2::element_text(color = "black"),
+    legend.title = ggplot2::element_text(color = "black"),
+    strip.text = ggplot2::element_text(color = "black"),
+    plot.tag = ggplot2::element_text(size = 10, color = "black"),
     plot.margin = ggplot2::margin(t = 5, r = 10, b = 5, l = 10)
   )
 

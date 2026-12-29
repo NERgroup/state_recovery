@@ -3,9 +3,8 @@
 
 
 #NOTE: Figure 1 panels A-D were assembled using an external tool. Panel A was
-#illuatrated by Code Lee, Panels B-D are data driven. The code below reproduces 
+#illustrated by Code Lee, Panels B-D are data driven. The code below reproduces 
 #panels B-C. 
-
 
 
 #data required 
@@ -21,12 +20,12 @@ rm(list=ls())
 
 require(librarian)
 librarian::shelf(tidyverse, lubridate, sf,
-                 rnaturalearth, rnaturalearthdata, ggspatial)
+                 rnaturalearth, rnaturalearthdata, ggspatial, here)
 
-datadir <- "/Volumes/enhydra/data/kelp_recovery"
+##NOTE: Packages are specifically called in-line below to avoid conflicts between
+#gglot2 and randomForest (such as margin:: which is used in both packages). 
 
 #load benthic survey data
-# load(file.path(datadir, "MBA_kelp_forest_database/processed/recovery/kelp_recovery_data.rda"))
 load(here::here("output", "survey_data", "processed", "zone_level_data.rda"))
 
 #load site patches
@@ -35,68 +34,9 @@ site_patches <- st_read(here::here("output","gis_data","processed","site_patch_p
 #load LDA-predicted patch types
 load(here::here("output","lda_patch_transitions.rda")) 
 
+#load state
+ca_counties <- st_read(file.path(here::here("output","gis_data","ca_county_boundaries", "s7vc7n.shp")))
 
-################################################################################
-#Step 1: Retain survey locations shared by kelp and quadrat data
-# Already processed in output/Step9_FigS3_prep_benthic_data.R; loaded as quad_build3.
-# quad_zone <- kelp_data %>%
-#   dplyr::distinct(site, site_type, latitude, longitude, zone, survey_date) %>%
-#   dplyr::inner_join(
-#     quad_data %>%
-#       dplyr::distinct(site, site_type, latitude, longitude, zone, survey_date),
-#     by = c("site","site_type","latitude","longitude","zone","survey_date")
-#   ) %>%
-#   dplyr::arrange(latitude, longitude, site, site_type, survey_date, zone)
-
-
-################################################################################
-#Step 2: assign model-predicted patch types
-
-# quad_zone_with_pred <- quad_zone %>%
-#   left_join(
-#     transitions_tbl_constrained %>%
-#       dplyr::select(site, site_type, zone, patch_2024, patch_2025),
-#     by = c("site","site_type", "zone")
-#   ) %>%
-#   mutate(
-#     pred_patch = case_when(
-#       format(survey_date, "%Y") == "2024" ~ as.character(patch_2024),
-#       format(survey_date, "%Y") == "2025" ~ as.character(patch_2025),
-#       TRUE ~ NA_character_
-#     )
-#   ) %>%
-#   dplyr::select(-patch_2024, -patch_2025)
-
-
-################################################################################
-#Step 3: join with patch geometry
-
-# Convert to sf using lat/lon
-# quad_zone_sf <- st_as_sf(
-#   quad_zone_with_pred,
-#   coords = c("longitude", "latitude"),
-#   crs = 4326,
-#   remove = FALSE
-# )
-
-
-# site_patches_single <- site_patches %>%
-#   st_cast("POLYGON") %>%              # split MULTIPOLYGON into indiv POLYGON
-#   mutate(patch_id = row_number())     # assign unique polygon ID
-
-#join points to polygons
-# site_patches_with_points <- site_patches_single %>%
-#   st_join(quad_zone_sf, join = st_intersects, left = TRUE)
-
-
-#tidy up and add classifier
-# quad_build3 <- site_patches_with_points %>%
-#                 dplyr::select(-site_type.x) %>%
-#                 dplyr::select(patch_id, latitude, longitude, 
-#                        survey_date,site, site_type = site_type.y, pred_patch, 
-#                        everything()) %>%
-#                 mutate(pred_patch = ifelse(is.na(pred_patch),site_type,pred_patch)) %>%
-#                 filter(!(is.na(pred_patch)))
 
 ################################################################################
 #Build Figure1
@@ -122,9 +62,6 @@ my_theme <- theme(axis.text=element_text(size=6),
 # Inset map (California with MB bounding box)
 usa     <- ne_states(country="United States of America", returnclass="sf")
 foreign <- ne_countries(country=c("Canada","Mexico"), returnclass="sf")
-#read state
-ca_counties <- st_read(file.path(datadir, "gis_data/raw/ca_county_boundaries/s7vc7n.shp")) 
-
 
 # Build inset
 g1_inset <-  ggplotGrob(
@@ -154,7 +91,8 @@ g1_inset <-  ggplotGrob(
 
 
 
-g1 <-ggplot(quad_build3 %>% filter(year(survey_date) == 2024)) +
+
+ g1 <-ggplot(quad_build3 %>% filter(year(survey_date) == 2024)) +
   # plot patches
   geom_sf(aes(fill = pred_patch), color = "black") +
   # add survey sites (subtidal sites)
@@ -227,9 +165,9 @@ g1 <-ggplot(quad_build3 %>% filter(year(survey_date) == 2024)) +
     legend.position = c(1, 0.12),
     legend.justification = c(1, 0),
     legend.box.just = "left",
-    legend.margin = margin(0, 0, 0, 0),
-    legend.box.margin = margin(0, 0, 0, 0),
-    plot.margin = margin(5.5, -18, 5.5, 5.5)
+    legend.margin = ggplot2::margin(0, 0, 0, 0),
+    legend.box.margin = ggplot2::margin(0, 0, 0, 0),
+    plot.margin = ggplot2::margin(5.5, -18, 5.5, 5.5)
   )
 
 
@@ -282,7 +220,7 @@ g2 <-ggplot(quad_build3 %>% filter(year(survey_date) == 2025)) +
   theme(
     axis.text.y = element_blank(),
     legend.position = "none",
-    plot.margin = margin(5.5, 5.5, 5.5, -18)
+    plot.margin = ggplot2::margin(5.5, 5.5, 5.5, -18)
   )
 
 g <- ggpubr::ggarrange(g1, g2, ncol = 2)

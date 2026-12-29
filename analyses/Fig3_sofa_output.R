@@ -9,6 +9,9 @@ librarian::shelf(
   ggridges, patchwork, sf, lubridate, emmeans, sandwich
 )
 
+#Note: packages are specifically called throughout the avoid conflicts with
+#functions that are used across multiple packages. 
+
 ################################################################################
 # 1) Load all data --------------------------------------------------------------
 ################################################################################
@@ -279,7 +282,7 @@ add_pairwise_brackets <- function(plot, contrasts, x_max, x_limits,
       fontface = "bold"
     ) +
     coord_cartesian(xlim = x_limits, clip = "off") +
-    theme(plot.margin = margin(5.5, 24, 5.5, 5.5))
+    theme(plot.margin = ggplot2::margin(5.5, 24, 5.5, 5.5))
 }
 
 ################################################################################
@@ -388,7 +391,7 @@ energetics_combined <- wrap_plots(
   guides = "collect"
 ) &
   theme(
-    plot.margin = unit(c(2, 2, 2, 2), "pt"),
+    plot.margin = grid::unit(c(2, 2, 2, 2), "pt"),
     legend.position = "bottom"
   )
 

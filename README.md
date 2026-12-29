@@ -1,7 +1,7 @@
 # state_recovery
-Source code and data for analyses presented in Smith et al. 2026
+Source code and data for analyses presented in Smith, J.G., Konrad L., Ridlon A., Fujii J. (2027). Consumer behavior and demography characterize different stages of ecosystem recovery. _In press_. _Proceedings of the National Academy of Sciences_.
 
-This is the GitHub repository for a project aimed at identifying the processes that accelerate recovery from alternative ecosystem states, and those that reinforce persistence. The analyses and code in this respository support the findings presented in Smith et al. 2026 (in review)
+This is the GitHub repository for a project aimed at identifying the processes that accelerate recovery from alternative ecosystem states, and those that reinforce persistence. The analyses and code in this respository support the findings presented in Smith et al. 2027.
 
 ## Respository structure 
 

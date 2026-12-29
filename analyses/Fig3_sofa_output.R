@@ -118,10 +118,10 @@ theme_panel <- function(base_size = 13) {
   theme_bw(base_size = base_size) +
     theme(
       panel.grid       = element_blank(),
-      axis.text        = element_text(size = 12, color = "black"),
-      axis.title       = element_text(size = 13, color = "black"),
-      legend.title     = element_text(size = 13),
-      legend.text      = element_text(size = 12),
+      axis.text        = element_text(size = 16, color = "black"),
+      axis.title       = element_text(size = 17, color = "black"),
+      legend.title     = element_text(size = 15),
+      legend.text      = element_text(size = 16),
       plot.tag         = element_text(size = 16, color = "black", face = "plain"),
       strip.background = element_blank(),
       strip.text       = element_text(size = 12, color = "black")
@@ -290,7 +290,7 @@ add_pairwise_brackets <- function(plot, contrasts, x_max, x_limits,
 pA <- plot_posterior(
   draw_df     = eta_draws,
   sum_df      = eta_sum,
-  xlab        = "Sea otter foraging effort (proportion of \ntime on sea urchins in patch vs. all other prey)",
+  xlab        = "Sea otter foraging effort allocation for \n purple sea urchins in patch vs. all other prey",
   tag_title   = "A",
   show_legend = FALSE
 ) +
@@ -455,13 +455,13 @@ biomass_summary <- quad_plot_dat %>%
 biomass_summary
 
 # median percent exposed 
-exposure_summary <- quad_plot_dat |>
-  dplyr::filter(is.finite(exposed_prop)) |>
-  dplyr::group_by(patch_type) |>
+exposure_summary <- quad_plot_dat %>%
+  dplyr::filter(is.finite(exposed_prop)) %>%
+  dplyr::group_by(patch_type) %>%
   dplyr::summarise(
     percent_exposed = 100 * median(exposed_prop),
     .groups = "drop"
-  ) |>
+  ) %>%
   dplyr::arrange(factor(patch_type, levels = c("FOR", "INCIP", "BAR")))
 
 exposure_summary
